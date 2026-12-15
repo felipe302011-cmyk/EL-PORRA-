@@ -1,0 +1,28 @@
+# EL-PORRA Simulator
+
+**Construa • Encha • Evolua**
+
+Jogo independente de simulação e construção de piscinas, com mapas, máquinas, funcionários, itens raros, missões, evento sazonal e conteúdo especial da parceria com **Pedro 456**.
+
+## Novidades desta versão
+- Capa atualizada com Pedro 456 como parceiro oficial.
+- Água das piscinas em branco/perolado (não azul).
+- Evento de Natal com Papai Gozel e flocos de neve.
+- Conteúdo de parceria com item especial e área temática de rock.
+- Segredo de desenvolvedor na área Pedro 456 (não aparece na capa).
+- Aplicação web instalável (PWA) e cache offline.
+
+## Testar
+Abra `index.html` em um navegador moderno. Para instalar como aplicativo, publique em HTTPS (por exemplo, GitHub Pages) e abra o endereço no Chrome/Android.
+
+## Publicar pelo GitHub
+1. Extraia este ZIP.
+2. Abra o repositório `EL-PORRA`.
+3. Envie os arquivos e pastas que estão na raiz deste ZIP para a raiz do repositório.
+4. Confirme as alterações.
+5. No GitHub, abra **Settings → Pages**.
+6. Em **Build and deployment**, escolha **Deploy from a branch**, branch `principal` (ou `main`) e pasta `/ (root)`.
+7. Salve e aguarde o endereço do GitHub Pages aparecer.
+
+## Importante
+Este pacote contém a versão web/PWA e o projeto Android de apoio. Ele **não é um APK pronto** e não está publicado na Play Store. O GitHub Pages hospeda a versão web; a instalação como PWA acontece pelo Chrome quando o site estiver publicado em HTTPS.
