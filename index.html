@@ -8,7 +8,7 @@ nav{display:flex;gap:7px;overflow:auto;margin:14px 0}button{border:0;border-radi
 h2{font-size:18px;margin:16px 0 9px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile b{display:block;margin-bottom:5px}.tile button{width:100%;margin-top:10px}.wide{width:100%;margin-top:10px}.progress{height:9px;background:#203c44;border-radius:20px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:#53f2ca;width:0}
 .pool-scene{position:relative;height:150px;margin:12px 0 6px;border:5px solid #f3f7fa;border-radius:48% 48% 22px 22px/34% 34% 22px 22px;overflow:hidden;background:radial-gradient(ellipse at 25% 25%,#fff 0 8%,transparent 28%),radial-gradient(ellipse at 70% 65%,#fff 0 7%,transparent 30%),linear-gradient(135deg,#ffffff,#eaf0f3 42%,#ffffff 72%,#dce5e9);box-shadow:inset 0 0 24px #9eabb455,0 8px 22px #0006}.pool-scene:before,.pool-scene:after{content:"";position:absolute;left:-10%;width:120%;height:38px;border-top:3px solid #fff;border-radius:50%;transform:rotate(-5deg);opacity:.95}.pool-scene:before{top:34px}.pool-scene:after{top:86px;transform:rotate(4deg)}.pool-label{position:absolute;z-index:1;inset:0;display:grid;place-items:center;color:#53616a;font-weight:900;font-size:20px;text-shadow:0 1px 0 #fff;letter-spacing:2px}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#d7fff5;color:#002b2b;padding:10px 16px;border-radius:30px;display:none;font-weight:700;max-width:90%;text-align:center}
 </style></head><body>
-<header class="hero"><h1 id="gameTitle">EL PORRA</h1><small>SIMULADOR • PARCERIA PEDRO 456</small></header>
+<header class="hero"><h1 id="gameTitle">EL PORRA</h1><small>SIMULADOR • PARCERIA PEDRO 455</small></header>
 <main>
 <div class="stats">
 <div class="panel"><div class="muted">DINHEIRO</div><div class="big" id="money">R$ 500</div><small id="cash">Caixa: R$ 0</small></div>
@@ -16,85 +16,48 @@ h2{font-size:18px;margin:16px 0 9px}.grid{display:grid;grid-template-columns:1fr
 <div class="panel"><div class="muted">VENDAS</div><div class="big" id="sales">0</div><small>piscinas vendidas</small></div>
 <div class="panel"><div class="muted">EVENTO DE NATAL</div><div class="big" id="snow">❄ 0</div><small>flocos de neve</small></div>
 </div>
-<nav><button class="active" onclick="tab('base',this)">Base</button><button onclick="tab('machines',this)">Máquinas</button><button onclick="tab('workers',this)">Funcionários</button><button onclick="tab('maps',this)">Mapas</button><button onclick="tab('event',this)">Natal 🎄</button><button onclick="tab('zucchini',this)">Abobrinhas 🥒</button><button onclick="tab('partner',this)">Pedro 456 🤝</button></nav>
-<section id="content"></section>
+<nav><button class="active" onclick="tab('base',this)">Base</button><button onclick="tab('machines',this)">Máquinas</button><button onclick="tab('workers',this)">Funcionários</button><button onclick="tab('maps',this)">Mapas</button><button onclick="tab('event',this)">Natal 🎄</button><button onclick="tab('zucchini',this)">Abobrinhas 🥒</button><button onclick="tab('partner',this)">Pedro 455 🤝</button></nav>
+<section id="content"></section><button class="wide" onclick="resetGame()">Reiniciar progresso</button>
 </main><div id="toast"></div>
 <script>
 const machines=[['Bomba básica',2],['Bomba dupla',5],['Filtro turbo',8],['Turbina azul',12],['Bomba industrial',18],['Reator aqua',25],['Motor titã',32],['Núcleo oceânico',40],['Hidrogerador',50]];
-const workers=[['Aprendiz',1.5],['Corretor',2],['Gerente',3]];
+const workers=[['Aprendiz',1.5,500],['Corretor',2,1800],['Gerente',3,5000],['Diretor',4,12000]];
 const xworkers=[['Duende ajudante',3,30],['Rena veloz',5,100],['Papai Gozel',50,1000]];
-let s={cash:500,rate:2,sales:0,pool:1,snow:0,machine:0,worker:0,xworker:0,map:0,unlocked:0,claimed:[],eventClaimed:[],zucchini:[],zucMission:false,partnerClaimed:false,partnerItems:[]};
-let developerMode=false, pedroStage=0, pedroCount=0, pedroBusy=false, pedroTimer=null;
-try{Object.assign(s,JSON.parse(localStorage.getItem('elporraSave')||'{}'))}catch(e){}
+const zuc=[['Abobrinha comum','🥒',1.10,0],['Abobrinha dourada','🌟',1.5,0],['Abobrinha cósmica','💎',2.5,0],['Abobrinha diamante','💠',5,0]];
+const store=[['Adesivo Pedro 455','🎟️',100,1.15],['Boné Pedro 455','🧢',250,1.3],['Guitarra Pedro 455','🎸',600,1.6],['Estátua Pedro 455','🏆',1500,2]];
+let s={cash:500,rate:2,sales:0,pool:1,snow:0,machine:0,worker:0,xworker:0,map:0,unlocked:0,fill:0,zucchini:[],zucLevels:[],eventClaimed:[],partnerClaims:[],partnerItems:[],bought:[]};
+try{const old=JSON.parse(localStorage.getItem('elporraSave')||'{}');Object.assign(s,old);if(!Number.isFinite(s.fill))s.fill=0;if(!Array.isArray(s.zucLevels))s.zucLevels=[];if(!Array.isArray(s.bought))s.bought=[];}catch(e){}
 function save(){localStorage.setItem('elporraSave',JSON.stringify(s))}
-function activateDeveloperMode(){
- developerMode=true;
- s.cash=Number.MAX_SAFE_INTEGER;
- s.machine=machines.length-1;
- s.rate=machines[s.machine][1];
- s.worker=workers.length;
- s.xworker=xworkers.length;
- s.snow=999999;
- s.pool=99;
- s.sales=Math.max(s.sales,1000);
- s.unlocked=3;
- s.map=3;
- s.zucchini=[0,1,2,3];
- s.zucMission=true;
- s.claimed=['map1','map2','map3','capacity'];
- s.eventClaimed=['natal'];
- toast('GG! Segredo do Pedro 456 ativado!');
- refresh();
- save();
- tab('base');
-}
-function resetPedroSequence(){pedroStage=0;pedroCount=0;pedroBusy=false;clearTimeout(pedroTimer);}
-function pedroClick(){
- if(developerMode){toast('O segredo já está ativado!');return;}
- if(pedroBusy)return;
- const targets=[4,5,6];
- pedroCount++;
- if(pedroCount<targets[pedroStage])return;
- if(pedroStage<2){
-  pedroBusy=true;toast('Boa! Aguarde 1 segundo...');
-  pedroTimer=setTimeout(()=>{pedroStage++;pedroCount=0;pedroBusy=false;toast('Continue no botão Pedro 456!');},1000);
-  return;
- }
- resetPedroSequence();
- const pin=prompt('SEGREDO DO PEDRO 456\nDigite a senha:');
- if(pin!==null && pin.trim().toLowerCase().replace(/\s+/g,'')==='elporra.dev')activateDeveloperMode();
- else if(pin!==null)toast('Senha incorreta!');
-}
-function canPay(cost){if(developerMode)return true;if(s.cash<cost){toast('Dinheiro insuficiente! Venda mais piscinas.');return false;}s.cash-=cost;return true;}
-function mult(){let m=1;for(let i=0;i<s.worker;i++)m*=workers[i][1];for(let i=0;i<s.xworker;i++)m*=xworkers[i][1];if(s.partnerItems.includes('palheta'))m*=1.25;return m}
-function eventActive(){const now=new Date();return now>=new Date('2026-12-01T00:00:00-03:00')&&now<new Date('2026-12-27T00:00:00-03:00')}
-function claimPartner(){if(s.partnerClaimed){toast('Recompensa da parceria já resgatada!');return}if(s.sales<10){toast('Venda 10 piscinas para liberar a recompensa da parceria!');return}s.partnerClaimed=true;s.partnerItems.push('palheta');toast('Palheta autografada Pedro 456 desbloqueada! Produção +25%');refresh();tab('partner')}
-function openRock(){location.href='https://open.spotify.com/search/Legiao%20Urbana%20Eduardo%20e%20Monica'}
-function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
-function refresh(){document.getElementById('cash').textContent=developerMode?'Modo desenvolvedor ativo':'Caixa disponível';document.getElementById('money').textContent=developerMode?'∞ ILIMITADO':'R$ '+Math.floor(s.cash).toLocaleString('pt-BR');document.getElementById('rate').textContent=(s.rate*mult()).toFixed(1)+' L/s';document.getElementById('pool').textContent='Piscina nível '+s.pool;document.getElementById('sales').textContent=s.sales;document.getElementById('snow').textContent='❄ '+s.snow;save()}
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>e.style.display='none',2200)}
+function eventActive(){let n=new Date();return n>=new Date('2026-12-01T00:00:00-03:00')&&n<new Date('2026-12-27T00:00:00-03:00')}
+function workerMult(){let m=1;for(let i=0;i<s.worker;i++)m*=workers[i][1];for(let i=0;i<s.xworker;i++)m*=xworkers[i][1];return m}
+function zucchiniMult(){return s.zucchini.reduce((m,i)=>m*zuc[i][2],1)}
+function itemMult(){return s.bought.reduce((m,i)=>m*store[i][3],1)}
+function mult(){return workerMult()*zucchiniMult()*itemMult()}
+function saleValue(){return Math.floor(250*s.pool*mult())}
+function refresh(){document.getElementById('cash').textContent='Caixa disponível';document.getElementById('money').textContent='R$ '+Math.floor(s.cash).toLocaleString('pt-BR');document.getElementById('rate').textContent=(s.rate*workerMult()).toFixed(1)+' L/s';document.getElementById('pool').textContent='Piscina nível '+s.pool+' • '+s.fill+'% cheia';document.getElementById('sales').textContent=s.sales;document.getElementById('snow').textContent='❄ '+s.snow;save()}
 function tab(t,b){document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');let c=document.getElementById('content');
-if(t==='base')c.innerHTML=`<h2>Sua central aquática</h2><div class="panel"><div class="big">🤍 Piscina de água branca</div><div class="pool-scene"><div class="pool-label">ÁGUA BRANCA • EL PORRA</div></div><p class="muted">Sua fábrica trabalha automaticamente. Venda a produção para ganhar caixa e avançar nas missões.</p><div class="progress"><i id="bar"></i></div><button class="primary wide" onclick="sell()">VENDER PISCINA (+R$ 250)</button><button class="wide" onclick="expand()">EXPANDIR PISCINA • nível ${s.pool+1}</button></div><h2>Missão atual</h2><div class="panel"><b>Primeiros passos</b><p class="muted">Venda 1 piscina para liberar a Cidade das Fontes.</p><button onclick="claimMap()">Resgatar progresso</button></div>`;
+if(t==='base')c.innerHTML=`<h2>Sua central aquática</h2><div class="panel"><div class="big">🤍 Piscina de água branca</div><div class="pool-scene"><div class="pool-label">${s.fill>=100?'PISCINA CHEIA':'PISCINA VAZIA'}</div></div><p class="muted">Encha a piscina antes de vender. Cada toque no botão enche 25%.</p><div class="progress"><i style="width:${s.fill}%"></i></div><b>${s.fill}% cheia</b><button class="primary wide" onclick="fillPool()">💧 ENCHER PISCINA (+25%)</button><button class="wide" onclick="sell()" ${s.fill<100?'disabled':''}>💰 VENDER PISCINA • R$ ${saleValue().toLocaleString('pt-BR')}</button><button class="wide" onclick="expand()">EXPANDIR PISCINA • nível ${s.pool+1} (R$ ${300*s.pool})</button></div><h2>Missão atual</h2><div class="panel">${missionHTML()}</div><h2>Multiplicadores ativos</h2><div class="panel"><b>Funcionários: x${workerMult().toFixed(2)}</b><p class="muted">Abobrinhas: x${zucchiniMult().toFixed(2)} • Itens: x${itemMult().toFixed(2)}</p><b>Venda atual: R$ ${saleValue().toLocaleString('pt-BR')}</b></div>`;
 if(t==='machines')c.innerHTML='<h2>Máquinas de produção</h2><div class="grid">'+machines.map((m,i)=>`<div class="tile"><b>${m[0]}</b><small class="muted">${m[1]} L/s base</small><button onclick="buyMachine(${i})">${i<=s.machine?'Selecionada':'Comprar • R$ '+[200,700,1200,2200,4000,6500,9000,14000,20000][i].toLocaleString('pt-BR')}</button></div>`).join('')+'</div>';
-if(t==='workers')c.innerHTML='<h2>Equipe da fábrica</h2><div class="grid">'+workers.map((w,i)=>`<div class="tile"><b>${w[0]}</b><small class="muted">Multiplicador x${w[1]}</small><button onclick="buyWorker(${i})">${i<s.worker?'Contratado':'Contratar • R$ '+[500,1800,5000][i].toLocaleString('pt-BR')}</button></div>`).join('')+'</div>';
+if(t==='workers')c.innerHTML='<h2>Equipe da fábrica</h2><p class="muted">Cada funcionário multiplica diretamente o dinheiro recebido ao vender piscinas.</p><div class="grid">'+workers.map((w,i)=>`<div class="tile"><b>${w[0]}</b><small class="muted">Multiplicador x${w[1]}</small><button onclick="buyWorker(${i})">${i<s.worker?'Contratado':'Contratar • R$ '+w[2].toLocaleString('pt-BR')}</button></div>`).join('')+'</div>';
 if(t==='maps')c.innerHTML='<h2>Explorar mapas</h2><div class="grid">'+[['Piscina Branca','🏊'],['Ilha da Abobrinha','🥒'],['Mansão do Zé','🏡'],['Mapa Secreto','🔒']].map((m,i)=>`<div class="tile"><b>${m[1]} ${m[0]}</b><button onclick="travel(${i})">${i<=s.unlocked?'Viajar':'Bloqueado'}</button></div>`).join('')+'</div>';
-if(t==='zucchini')c.innerHTML=`<h2>Expedição das Abobrinhas 🥒</h2><div class="panel"><b>Missão: encontre a Abobrinha Diamante</b><p class="muted">Procure itens raros na Piscina Branca. Quanto mais rara a abobrinha, menor a chance de encontrá-la.</p><button class="primary wide" onclick="searchZucchini()">PROCURAR ABORBRINHAS</button><p class="muted">Coleção: ${s.zucchini.length}/4</p></div><h2>Itens raros</h2><div class="grid">${[['Abobrinha comum','🟢','Comum'],['Abobrinha Dourada','🌟','Rara'],['Abobrinha Cósmica','💎','Épica'],['Abobrinha Diamante','💠','Lendária']].map((x,i)=>`<div class="tile"><b>${x[1]} ${x[0]}</b><small class="muted">${s.zucchini.includes(i)?'Encontrada':'Ainda não encontrada'} • ${x[2]}</small></div>`).join('')}</div>`;
-if(t==='event')c.innerHTML='<h2>Evento de Natal 2026 🎄</h2><div class="panel"><p>'+(eventActive()?'Evento ativo até 26/12/2026!':'Evento encerrado. Os flocos já conquistados continuam no seu perfil.')+'</p><button class="primary wide" '+(eventActive()?'':'disabled')+' onclick="eventMission()">Missão natalina: ganhar 10 flocos</button></div><div class="grid">'+xworkers.map((w,i)=>`<div class="tile"><b>🎁 ${w[0]}</b><small class="muted">Multiplicador x${w[1]} • ${w[2]} ❄</small><button onclick="buyX(${i})">${i<s.xworker?'Contratado':'Comprar'}</button></div>`).join('')+'</div>';
-if(t==='partner')c.innerHTML=`<h2>🤝 Parceria oficial: Pedro 456</h2><div class="panel"><div class="big">🎸 Coleção Pedro 456</div><p>Uma colaboração especial dentro do EL-PORRA. Complete o desafio da parceria para ganhar um item exclusivo.</p><p><b>Desafio:</b> venda 10 piscinas.</p><div class="progress"><i style="width:${Math.min(100,s.sales*10)}%"></i></div><p class="muted">Progresso: ${Math.min(s.sales,10)}/10</p><button class="primary wide" onclick="claimPartner()" ${s.partnerClaimed?'disabled':''}>${s.partnerClaimed?'Recompensa resgatada':'Resgatar Palheta Autografada'}</button><button class="wide" id="pedroSecret" onclick="pedroClick()">⭐ PEDRO 456 ⭐</button></div><div class="grid"><div class="tile"><b>🎸 Guitarra de palco</b><small class="muted">Item visual da parceria</small></div><div class="tile"><b>🎵 Caixa de som</b><small class="muted">A caixa de som toca a faixa escolhida no Spotify.</small><button onclick="openRock()">Abrir música</button></div><div class="tile"><b>✨ Palheta autografada</b><small class="muted">${s.partnerItems.includes('palheta')?'Desbloqueada • produção +25%':'Recompensa do desafio • produção +25%'}</small></div></div>`;
+if(t==='zucchini')c.innerHTML=`<h2>Abobrinhas e melhorias 🥒</h2><div class="panel"><b>Expedição: encontrar abobrinhas</b><p class="muted">Cada tipo encontrado aumenta permanentemente o valor das suas vendas.</p><button class="primary wide" onclick="searchZucchini()">🔎 PROCURAR ABORBRINHAS</button><p>Coleção: ${s.zucchini.length}/4</p></div><div class="grid">${zuc.map((x,i)=>`<div class="tile"><b>${x[1]} ${x[0]}</b><small class="muted">${s.zucchini.includes(i)?'Encontrada • multiplica x'+x[2]:'Ainda não encontrada'}</small></div>`).join('')}</div>`;
+if(t==='event')c.innerHTML='<h2>Evento de Natal 2026 🎄</h2><div class="panel"><p>'+(eventActive()?'Evento ativo até 26/12/2026!':'Evento encerrado. Flocos já conquistados continuam salvos.')+'</p><p>Missão: venda 2 piscinas durante o evento para ganhar 25 flocos.</p><p>Progresso: '+Math.min(2,s.eventSales||0)+'/2</p><button class="primary wide" onclick="claimEvent()" '+(!eventActive()||s.eventClaimed.includes('natal2')?'disabled':'')+'>Resgatar 25 flocos</button></div><h2>Funcionários de Natal</h2><div class="grid">'+xworkers.map((w,i)=>`<div class="tile"><b>🎁 ${w[0]}</b><small class="muted">Multiplicador x${w[1]} • ${w[2]} ❄</small><button onclick="buyX(${i})">${i<s.xworker?'Contratado':'Comprar'}</button></div>`).join('')+'</div>';
+if(t==='partner')c.innerHTML=`<h2>🤝 Evento de parceria: Pedro 455</h2><div class="panel"><b>Missões da parceria</b><p>1. Encha 3 piscinas: ${Math.min(3,s.partnerFill||0)}/3</p><p>2. Venda 3 piscinas: ${Math.min(3,s.partnerSales||0)}/3</p><p>3. Encontre 2 abobrinhas: ${Math.min(2,s.zucchini.length)}/2</p><button class="primary wide" onclick="claimPartnerMission(0)" ${s.partnerClaims.includes(0)?'disabled':''}>${s.partnerClaims.includes(0)?'Missão 1 concluída':'Resgatar missão 1 • 100 moedas'}</button><button class="wide" onclick="claimPartnerMission(1)" ${s.partnerClaims.includes(1)?'disabled':''}>${s.partnerClaims.includes(1)?'Missão 2 concluída':'Resgatar missão 2 • 250 moedas'}</button><button class="wide" onclick="claimPartnerMission(2)" ${s.partnerClaims.includes(2)?'disabled':''}>${s.partnerClaims.includes(2)?'Missão 3 concluída':'Resgatar missão 3 • 500 moedas'}</button></div><h2>Loja Pedro 455</h2><div class="grid">${store.map((x,i)=>`<div class="tile"><b>${x[1]} ${x[0]}</b><small class="muted">Aumenta o valor das vendas em x${x[3]}</small><button onclick="buyPartnerItem(${i})">${s.bought.includes(i)?'Comprado':'Comprar • R$ '+x[2]}</button></div>`).join('')}</div>`;
 refresh()}
-function sell(){s.sales++;s.cash+=250;s.pool=Math.max(s.pool,1);toast('Piscina vendida! +R$ 250');refresh();tab('base')}
-function expand(){const cost=300*s.pool;if(!canPay(cost))return;s.pool++;toast('Piscina expandida!');refresh();tab('base')}
-function buyMachine(i){if(i>s.machine+1){toast('Desbloqueie a máquina anterior primeiro');return}if(i<=s.machine){toast('Essa máquina já está ativa');return}const cost=[200,700,1200,2200,4000,6500,9000,14000,20000][i];if(!canPay(cost))return;s.machine=i;s.rate=machines[i][1];toast('Máquina ativada!');refresh();tab('machines')}
-function buyWorker(i){if(i>s.worker){const cost=[500,1800,5000][i];if(!canPay(cost))return;s.worker=i+1;toast('Funcionário contratado!');refresh();tab('workers')}}
-function buyX(i){if(!eventActive()){toast('O evento de Natal está encerrado!');return}if(i>s.xworker){toast('Compre os ajudantes em ordem');return}if(s.snow<xworkers[i][2]){toast('Você precisa de mais flocos!');return}s.snow-=xworkers[i][2];s.xworker=i+1;toast('Ajudante natalino contratado!');refresh();tab('event')}
-function claimMap(){if(s.sales>=1){s.unlocked=Math.max(s.unlocked,1);toast('Cidade das Fontes liberada!');}else toast('Venda uma piscina primeiro!');refresh();tab('base')}
-function travel(i){if(i>s.unlocked){toast('Complete missões para liberar este mapa');return}if(i===1 && s.sales<1){toast('Venda uma piscina para liberar a Ilha da Abobrinha');return}if(i===2 && s.zucchini.length<2){toast('Encontre 2 abobrinhas para liberar a Mansão do Zé');return}if(i===3 && !s.zucMission){toast('Encontre a Abobrinha Diamante para liberar o Mapa Secreto');return}s.map=i;toast('Você viajou para '+['Piscina Branca','Ilha da Abobrinha','Mansão do Zé','Mapa Secreto'][i]);}
-function searchZucchini(){
- const r=Math.random(); const item=r<0.001?3:r<0.01?2:r<0.10?1:0;
- if(!s.zucchini.includes(item)){s.zucchini.push(item);toast(['Abobrinha comum encontrada!','ABOBRINHA DOURADA!','ABOBRINHA CÓSMICA!!','ABOBRINHA DIAMANTE LENDÁRIA!!!'][item]);}
- else toast('Você encontrou uma abobrinha repetida!');
- if(s.zucchini.includes(3))s.zucMission=true;
- refresh();tab('zucchini');
-}
-function eventMission(){if(!eventActive()){toast('O evento de Natal está encerrado!');return}if(s.eventClaimed.includes('natal')){toast('Missão já concluída!');return}s.snow+=10;s.eventClaimed.push('natal');toast('+10 flocos de neve!');refresh();tab('event')}
-tab('base',document.querySelector('nav button'));refresh();setInterval(()=>{s.cash+=s.rate*mult();refresh()},1000);if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+function missionHTML(){let m=s.sales<1?['Primeira venda','Encha e venda 1 piscina',s.sales,1]:s.sales<5?['Pequeno negócio','Venda 5 piscinas',s.sales,5]:s.pool<3?['Expansão','Chegue ao nível 3 de piscina',s.pool,3]:['Magnata aquático','Venda 10 piscinas',s.sales,10];return `<b>${m[0]}</b><p class="muted">${m[1]}</p><div class="progress"><i style="width:${Math.min(100,m[2]/m[3]*100)}%"></i></div><p>${Math.min(m[2],m[3])}/${m[3]}</p><button onclick="claimMission()">Atualizar / resgatar missão</button>`}
+function fillPool(){if(s.fill>=100){toast('A piscina já está cheia!');return}s.fill=Math.min(100,s.fill+25);s.partnerFill=(s.partnerFill||0)+1;toast('Piscina enchida: '+s.fill+'%');refresh();tab('base')}
+function sell(){if(s.fill<100){toast('Encha a piscina até 100% antes de vender!');return}let v=saleValue();s.sales++;s.cash+=v;s.fill=0;s.eventSales=(s.eventSales||0)+1;s.partnerSales=(s.partnerSales||0)+1;toast('Piscina vendida! +R$ '+v.toLocaleString('pt-BR'));refresh();tab('base')}
+function expand(){let cost=300*s.pool;if(s.cash<cost){toast('Dinheiro insuficiente!');return}s.cash-=cost;s.pool++;toast('Piscina expandida!');refresh();tab('base')}
+function buyMachine(i){if(i>s.machine+1){toast('Desbloqueie a máquina anterior primeiro');return}if(i<=s.machine){toast('Essa máquina já está ativa');return}let cost=[200,700,1200,2200,4000,6500,9000,14000,20000][i];if(s.cash<cost){toast('Dinheiro insuficiente!');return}s.cash-=cost;s.machine=i;s.rate=machines[i][1];toast('Máquina ativada!');refresh();tab('machines')}
+function buyWorker(i){if(i<s.worker){toast('Você já contratou este funcionário');return}if(i>s.worker){toast('Contrate os funcionários em ordem');return}let cost=workers[i][2];if(s.cash<cost){toast('Dinheiro insuficiente!');return}s.cash-=cost;s.worker=i+1;toast('Funcionário contratado! Multiplicador aplicado às vendas.');refresh();tab('workers')}
+function buyX(i){if(!eventActive()){toast('Evento de Natal encerrado!');return}if(i<s.xworker){toast('Já contratado');return}if(i>s.xworker){toast('Compre os ajudantes em ordem');return}if(s.snow<xworkers[i][2]){toast('Você precisa de mais flocos!');return}s.snow-=xworkers[i][2];s.xworker=i+1;toast('Ajudante natalino contratado! Multiplicador aplicado.');refresh();tab('event')}
+function claimMission(){if(s.sales>=1&&!s.claimedFirst){s.claimedFirst=true;s.cash+=100;s.unlocked=Math.max(s.unlocked,1);toast('Missão concluída! +R$100 e novo mapa liberado.')}else if(s.sales>=5&&!s.claimedFive){s.claimedFive=true;s.cash+=300;s.unlocked=Math.max(s.unlocked,2);toast('Missão concluída! +R$300 e mapa liberado.')}else if(s.pool>=3&&!s.claimedPool){s.claimedPool=true;s.cash+=500;s.unlocked=Math.max(s.unlocked,3);toast('Missão concluída! +R$500 e mapa secreto liberado.')}else if(s.sales>=10&&!s.claimedTen){s.claimedTen=true;s.cash+=1000;toast('Missão concluída! +R$1000!')}else toast('Continue avançando para completar a missão!');refresh();tab('base')}
+function travel(i){if(i>s.unlocked){toast('Complete missões para liberar este mapa');return}s.map=i;toast('Você viajou para '+['Piscina Branca','Ilha da Abobrinha','Mansão do Zé','Mapa Secreto'][i]);}
+function searchZucchini(){let r=Math.random(),item=r<.005?3:r<.04?2:r<.2?1:0;if(!s.zucchini.includes(item)){s.zucchini.push(item);toast(zuc[item][0]+' encontrada! Multiplicador x'+zuc[item][2]);}else toast('Abobrinha repetida! Tente novamente.');refresh();tab('zucchini')}
+function claimEvent(){if(!eventActive()||s.eventClaimed.includes('natal2'))return;if((s.eventSales||0)<2){toast('Venda 2 piscinas durante o evento primeiro!');return}s.eventClaimed.push('natal2');s.snow+=25;toast('+25 flocos de neve!');refresh();tab('event')}
+function claimPartnerMission(i){let ok=[(s.partnerFill||0)>=3,(s.partnerSales||0)>=3,s.zucchini.length>=2][i];if(!ok){toast('Ainda falta completar o objetivo desta missão.');return}if(s.partnerClaims.includes(i)){toast('Missão já resgatada!');return}s.partnerClaims.push(i);let reward=[100,250,500][i];s.cash+=reward;toast('Missão Pedro 455 concluída! +R$'+reward);refresh();tab('partner')}
+function buyPartnerItem(i){if(s.bought.includes(i)){toast('Item já comprado!');return}if(s.cash<store[i][2]){toast('Dinheiro insuficiente!');return}s.cash-=store[i][2];s.bought.push(i);toast('Item Pedro 455 comprado! Multiplicador aplicado.');refresh();tab('partner')}
+function resetGame(){if(confirm('Apagar todo o progresso?')){localStorage.removeItem('elporraSave');location.reload()}}
+let activeButton=document.querySelector('nav button');tab('base',activeButton);refresh();
 </script></body></html>
