@@ -1,5 +1,5 @@
-# EL PORRA
+# EL PORRA Simulator
 
-Jogo web para GitHub Pages. Coloque todos os arquivos desta pasta na raiz do repositório. O arquivo principal é `index.html`.
+Atualização: parceria Pedro 456, missões infinitas de piscinas brancas, evento de Natal com trabalhadores do Papai Gozel e Papai Gozem, recompensas diárias, códigos promocionais, painel dev secreto e coleção com 100 novas abobrinhas (104 no total).
 
-Piscinas precisam ser enchidas até 100% para vender. Funcionários, abobrinhas e itens da parceria Pedro 455 multiplicam o valor das vendas.
+Para publicar no GitHub Pages, envie os arquivos desta pasta para a raiz do repositório e confirme em Settings > Pages que a branch `principal` e a pasta `/(root)` estão selecionadas.
