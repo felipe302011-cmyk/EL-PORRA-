@@ -1,2 +1,5 @@
-# EL-PORRA-
-EL PORRA é um jogo simulator de piscinas com máquinas, funcionários, mapas, missões especiais, itens raros, eventos sazonais e exploração. Projeto em desenvolvimento para Android.
+# EL PORRA
+
+Jogo web para GitHub Pages. Coloque todos os arquivos desta pasta na raiz do repositório. O arquivo principal é `index.html`.
+
+Piscinas precisam ser enchidas até 100% para vender. Funcionários, abobrinhas e itens da parceria Pedro 455 multiplicam o valor das vendas.
