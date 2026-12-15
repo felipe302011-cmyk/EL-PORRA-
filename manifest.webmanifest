@@ -1,0 +1,18 @@
+{
+  "name": "EL-PORRA Simulator",
+  "short_name": "EL-PORRA",
+  "description": "Construa, encha e evolua. Parceria oficial com Pedro 456.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07151d",
+  "theme_color": "#07151d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
